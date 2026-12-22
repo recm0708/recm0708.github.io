@@ -90,10 +90,10 @@ El sitio mantiene, entre otras, las siguientes capacidades:
 - `sitemap.xml` y `robots.txt`;
 - favicon y `site.webmanifest`;
 - metadata SEO, canonical y Open Graph en las rutas públicas correspondientes;
-- aviso de primera visita, términos de uso y política de privacidad;
-- salida explícita del aviso inicial y página legal de acceso no confirmado;
+- aviso informativo no bloqueante de primera visita, términos de uso y política de privacidad;
 - realce de foco de teclado opcional y persistente en el navegador;
-- medidas de disuasión contra copia e impresión de contenido.
+- selección de texto habilitada y hoja de impresión optimizada para los currículos (con botón **Imprimir / PDF**);
+- año de copyright actualizado dinámicamente en el pie de página.
 
 ## Mantenimiento
 
