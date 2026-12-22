@@ -491,9 +491,3 @@ html[data-theme='dark'] .profile-card.integral{--accent:#fb923c;--accent-soft:rg
 }
 
 @media(max-width:420px){.header-actions{gap:4px}.header-inner{gap:6px}.action-btn.icon{width:34px}.header-actions .action-btn{padding-inline:8px}}
-
-.legal-exit-card{max-width:920px;margin-inline:auto;padding:28px}
-.legal-exit-card h2{font:700 clamp(1.25rem,2.7vw,1.8rem)/1.25 'Space Grotesk',sans-serif;margin:0 0 12px}
-.legal-exit-card p{color:var(--muted);margin:0 0 22px}
-.legal-exit-links{display:flex;gap:10px;flex-wrap:wrap}
-@media(max-width:720px){.legal-exit-card{padding:22px}.legal-exit-links{flex-direction:column;align-items:flex-start}}

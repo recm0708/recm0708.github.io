@@ -47,8 +47,7 @@ El sitio es estático y no requiere proceso de compilación, framework de aplica
 ├── legal/
 │   ├── index.html
 │   ├── terminos/
-│   ├── privacidad/
-│   └── acceso/
+│   └── privacidad/
 ├── assets/
 │   ├── css/
 │   │   ├── site.css
@@ -75,7 +74,6 @@ El sitio es estático y no requiere proceso de compilación, framework de aplica
 | Perfil Profesional Integral | `/cv/integral/` |
 | Términos de uso | `/legal/terminos/` |
 | Política de privacidad | `/legal/privacidad/` |
-| Acceso no confirmado (no indexable) | `/legal/acceso/` |
 
 ## Características técnicas
 
