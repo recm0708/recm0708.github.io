@@ -91,56 +91,6 @@
     });
   }
 
-  function refineHomeHero(){
-    const chips = document.querySelectorAll('.hero-meta > .meta-chip');
-    if(chips.length >= 3){
-      const icon = chips[2].querySelector('i');
-      const es = chips[2].querySelector('[data-lang="es"]');
-      const en = chips[2].querySelector('[data-lang="en"]');
-      if(icon) icon.className = 'fa-solid fa-briefcase';
-      if(es) es.textContent = 'En búsqueda laboral';
-      if(en) en.textContent = 'Open to work';
-    }
-
-    const floating = document.querySelector('.float-panel.two');
-    if(floating){
-      const es = floating.querySelector('strong[data-lang="es"]');
-      if(es) es.textContent = 'En búsqueda laboral';
-    }
-  }
-
-  function syncHeroMetaLayout(){
-    const meta = document.querySelector('.hero-meta');
-    if(!meta) return;
-
-    const chips = [...meta.querySelectorAll(':scope > .meta-chip')];
-    const desktopLayout = window.matchMedia('(min-width: 721px)').matches;
-
-    if(desktopLayout){
-      meta.style.display = 'flex';
-      meta.style.flexWrap = 'wrap';
-      meta.style.width = 'max-content';
-      meta.style.maxWidth = '100%';
-      meta.style.justifyContent = 'flex-start';
-      meta.style.alignItems = 'center';
-
-      chips.forEach(chip => {
-        chip.style.flex = '0 0 auto';
-        chip.style.width = 'max-content';
-        chip.style.gridColumn = 'auto';
-      });
-      return;
-    }
-
-    ['display','flex-wrap','width','max-width','justify-content','align-items'].forEach(property => {
-      meta.style.removeProperty(property);
-    });
-    chips.forEach(chip => {
-      chip.style.removeProperty('flex');
-      chip.style.removeProperty('width');
-      chip.style.removeProperty('grid-column');
-    });
-  }
 
   function syncLocalizedContactLinks(lang){
     document.querySelectorAll('[data-contact-href-es][data-contact-href-en]').forEach(link => {
@@ -177,59 +127,31 @@
 
     applyTheme(root.dataset.theme || systemTheme(), false);
     applyFocusMode(root.dataset.focusMode || 'auto', false);
+    syncLocalizedAriaLabels(lang);
+    syncLegalNoticeLanguage(lang);
   }
 
-
-  function isEditableTarget(target){
-    return !!target?.closest?.('input,textarea,select,[contenteditable="true"]');
-  }
-
-  function isContextMenuAllowedTarget(target){
-    return !!target?.closest?.('a[href],button,input,textarea,select,[contenteditable="true"]');
-  }
-
-  let protectionToastTimer;
-  function showProtectionNotice(){
-    let toast = document.querySelector('[data-protection-toast]');
-    if(!toast){
-      toast = document.createElement('div');
-      toast.className = 'protection-toast';
-      toast.dataset.protectionToast = '';
-      toast.setAttribute('role','status');
-      toast.setAttribute('aria-live','polite');
-      document.body.appendChild(toast);
-    }
-    const message = root.lang === 'en'
-      ? 'Protected content. Copying, downloading and printing this content are restricted.'
-      : 'Contenido protegido. La copia, descarga e impresión de este contenido están restringidas.';
-    toast.innerHTML = `<i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>${message}</span>`;
-    toast.classList.add('show');
-    clearTimeout(protectionToastTimer);
-    protectionToastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-  }
-
-  function enableContentProtection(){
-    ['copy','cut','dragstart'].forEach(type => {
-      document.addEventListener(type, e => {
-        if(isEditableTarget(e.target)) return;
-        e.preventDefault();
-        showProtectionNotice();
-      });
+  function syncLocalizedAriaLabels(lang){
+    const brand = document.querySelector('.brand[aria-label]');
+    if(brand) brand.setAttribute('aria-label', lang === 'en' ? 'Home' : 'Inicio');
+    document.querySelectorAll('nav.main-nav[aria-label]').forEach(nav => {
+      if(document.body.classList.contains('cv-page')){
+        nav.setAttribute('aria-label', lang === 'en' ? 'Résumé navigation' : 'Navegación de currículo');
+      } else if(document.body.classList.contains('legal-page')){
+        nav.setAttribute('aria-label', lang === 'en' ? 'Legal navigation' : 'Navegación legal');
+      } else {
+        nav.setAttribute('aria-label', lang === 'en' ? 'Main navigation' : 'Navegación principal');
+      }
     });
+    const mobileNav = document.querySelector('#mobile-site-nav[aria-label]');
+    if(mobileNav) mobileNav.setAttribute('aria-label', lang === 'en' ? 'Mobile navigation' : 'Navegación móvil');
+  }
 
-    document.addEventListener('contextmenu', e => {
-      if(isContextMenuAllowedTarget(e.target)) return;
-      e.preventDefault();
-      showProtectionNotice();
-    });
-
-    document.addEventListener('keydown', e => {
-      if(isEditableTarget(e.target)) return;
-      if(!(e.ctrlKey || e.metaKey)) return;
-      const key = e.key.toLowerCase();
-      if(['c','p','s','u'].includes(key)){
-        e.preventDefault();
-        showProtectionNotice();
+  function updateCopyrightYear(){
+    const currentYear = String(new Date().getFullYear());
+    document.querySelectorAll('.footer-meta > div:first-child').forEach(el => {
+      if(el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE){
+        el.firstChild.textContent = el.firstChild.textContent.replace(/©\s*\d{4}/, `© ${currentYear}`);
       }
     });
   }
@@ -287,97 +209,46 @@
     else el.hidden = true;
   }
 
+  function legalNoticeMarkup(lang){
+    const termsHref = '/legal/terminos/';
+    const privacyHref = '/legal/privacidad/';
+    if(lang === 'en'){
+      return `<div class="legal-notice-banner__body">
+        <p>This site uses local browser storage only for functional preferences (language, theme, and keyboard focus). See the <a href="${termsHref}">Terms of Use</a> and <a href="${privacyHref}">Privacy Policy</a>.</p>
+      </div>
+      <div class="legal-notice-banner__actions">
+        <button class="btn primary" type="button" data-legal-ack>Got it</button>
+      </div>`;
+    }
+    return `<div class="legal-notice-banner__body">
+      <p>Este sitio usa almacenamiento local del navegador solo para preferencias funcionales (idioma, tema y foco de teclado). Consulta los <a href="${termsHref}">Términos de uso</a> y la <a href="${privacyHref}">Política de privacidad</a>.</p>
+    </div>
+    <div class="legal-notice-banner__actions">
+      <button class="btn primary" type="button" data-legal-ack>Entendido</button>
+    </div>`;
+  }
+
+  function syncLegalNoticeLanguage(lang){
+    const banner = document.querySelector('[data-legal-banner]');
+    if(!banner) return;
+    banner.setAttribute('aria-label', lang === 'en' ? 'Site notice' : 'Aviso del sitio');
+    banner.innerHTML = legalNoticeMarkup(lang);
+  }
+
   function setupLegalNotice(){
     if(location.pathname.startsWith('/legal/')) return;
     if(storageGet(LEGAL_KEY) === 'acknowledged') return;
 
     const lang = root.lang === 'en' ? 'en' : 'es';
-    const termsHref = '/legal/terminos/';
-    const privacyHref = '/legal/privacidad/';
-    const exitHref = '/legal/acceso/';
-
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    const backdrop = document.createElement('div');
-    backdrop.className = 'legal-notice-backdrop';
-    backdrop.innerHTML = lang === 'en'
-      ? `<section class="legal-notice" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="legal-notice-title" aria-describedby="legal-notice-description">
-          <button class="legal-notice-close" type="button" data-legal-exit aria-label="Do not continue" title="Do not continue"><span aria-hidden="true">×</span></button>
-          <div class="eyebrow">Site notice</div>
-          <h2 id="legal-notice-title">Before you continue</h2>
-          <div id="legal-notice-description">
-            <p>This professional site is owned, managed and maintained by Rubén Enrique Cañizares Miranda. Original content is protected by copyright and technical measures are used to discourage unauthorized copying or printing.</p>
-            <p>The current version uses local browser storage for functional preferences and to remember this notice. Details are explained in the Privacy Policy.</p>
-          </div>
-          <div class="legal-notice-links"><a href="${termsHref}">Terms of Use</a><span class="legal-link-separator" aria-hidden="true">·</span><a href="${privacyHref}">Privacy Policy</a></div>
-          <div class="legal-notice-actions"><button class="btn primary" type="button" data-legal-ack>Acknowledge and continue</button></div>
-        </section>`
-      : `<section class="legal-notice" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="legal-notice-title" aria-describedby="legal-notice-description">
-          <button class="legal-notice-close" type="button" data-legal-exit aria-label="No continuar" title="No continuar"><span aria-hidden="true">×</span></button>
-          <div class="eyebrow">Aviso del sitio</div>
-          <h2 id="legal-notice-title">Antes de continuar</h2>
-          <div id="legal-notice-description">
-            <p>Este sitio profesional pertenece, es administrado y mantenido por Rubén Enrique Cañizares Miranda. El contenido original está protegido por derechos de autor y se utilizan medidas técnicas para disuadir la copia o impresión no autorizada.</p>
-            <p>La versión actual utiliza almacenamiento local del navegador para preferencias funcionales y para recordar este aviso. Los detalles se explican en la Política de privacidad.</p>
-          </div>
-          <div class="legal-notice-links"><a href="${termsHref}">Términos de uso</a><span class="legal-link-separator" aria-hidden="true">·</span><a href="${privacyHref}">Política de privacidad</a></div>
-          <div class="legal-notice-actions"><button class="btn primary" type="button" data-legal-ack>Entendido y continuar</button></div>
-        </section>`;
-
-    document.body.appendChild(backdrop);
-    document.body.classList.add('legal-notice-open');
-
-    const inertSiblings = [...document.body.children]
-      .filter(el => el !== backdrop && el.tagName !== 'SCRIPT')
-      .map(el => ({el, wasInert: el.inert}));
-    inertSiblings.forEach(({el}) => { el.inert = true; });
-
-    const dialog = backdrop.querySelector('.legal-notice');
-    const acknowledge = backdrop.querySelector('[data-legal-ack]');
-    backdrop.querySelector('[data-legal-exit]').addEventListener('click', () => window.location.assign(exitHref));
-    const focusable = [...dialog.querySelectorAll('a[href],button:not([disabled])')];
-
-    const trapFocus = e => {
-      if(e.key !== 'Tab' || focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if(document.activeElement === dialog){
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-        return;
-      }
-      if(e.shiftKey && document.activeElement === first){
-        e.preventDefault();
-        last.focus();
-      } else if(!e.shiftKey && document.activeElement === last){
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    dialog.addEventListener('keydown', trapFocus);
-    acknowledge.addEventListener('click', () => {
-      storageSet(LEGAL_KEY,'acknowledged');
-      LEGACY_LEGAL_KEYS.forEach(key => storageRemove(key));
-      inertSiblings.forEach(({el, wasInert}) => { el.inert = wasInert; });
-      document.body.classList.remove('legal-notice-open');
-      backdrop.remove();
-
-      const fallbackFocus = document.querySelector('.brand[href], a.brand, main a[href], main button');
-      const target = previousFocus && previousFocus !== document.body && previousFocus.isConnected
-        ? previousFocus
-        : fallbackFocus;
-      if(target instanceof HTMLElement){
-        requestAnimationFrame(() => target.focus({preventScroll:true}));
-      }
-    });
-    requestAnimationFrame(() => dialog.focus({preventScroll:true}));
+    const banner = document.createElement('aside');
+    banner.className = 'legal-notice-banner';
+    banner.dataset.legalBanner = '';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', lang === 'en' ? 'Site notice' : 'Aviso del sitio');
+    banner.innerHTML = legalNoticeMarkup(lang);
+    document.body.appendChild(banner);
   }
 
-  enableContentProtection();
-
-  refineHomeHero();
-  syncHeroMetaLayout();
   applyTheme(storageGet(THEME_KEY) || systemTheme(), false);
   applyFocusMode(storageGet(FOCUS_KEY) || 'auto', false);
 
@@ -385,10 +256,25 @@
   const canSwitchLanguage = !!document.querySelector('[data-lang-toggle]');
   const initialLang = canSwitchLanguage ? (storageGet(LANG_KEY) || defaultLang) : defaultLang;
   applyLanguage(initialLang, false);
+  updateCopyrightYear();
   setupLegalNotice();
   setupLastUpdated();
 
   document.addEventListener('click', e => {
+    const legalAckBtn = e.target.closest('[data-legal-ack]');
+    if(legalAckBtn){
+      storageSet(LEGAL_KEY, 'acknowledged');
+      LEGACY_LEGAL_KEYS.forEach(key => storageRemove(key));
+      document.querySelector('[data-legal-banner]')?.remove();
+      return;
+    }
+
+    const printBtn = e.target.closest('[data-print-cv]');
+    if(printBtn){
+      window.print();
+      return;
+    }
+
     const resetBtn = e.target.closest('[data-reset-preferences]');
     if(resetBtn){
       [THEME_KEY, LANG_KEY, FOCUS_KEY, LEGAL_KEY, ...LEGACY_LEGAL_KEYS].forEach(key => storageRemove(key));
@@ -472,7 +358,6 @@
   window.addEventListener('scroll', updateScrollUI, {passive:true});
   window.addEventListener('resize', () => {
     updateScrollUI();
-    syncHeroMetaLayout();
   });
 
   if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
