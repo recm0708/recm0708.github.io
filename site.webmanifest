@@ -1,11 +1,13 @@
 {
   "name": "Rubén Cañizares — Sitio personal y profesional",
   "short_name": "Rubén Cañizares",
+  "description": "Biografía, formación, experiencia, proyectos y currículos profesionales de Rubén Enrique Cañizares Miranda.",
+  "lang": "es",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#091017",
-  "theme_color": "#0891b2",
+  "theme_color": "#091017",
   "icons": [
     {
       "src": "/assets/icons/favicon.svg",
